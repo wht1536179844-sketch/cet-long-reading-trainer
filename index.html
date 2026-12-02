@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>四六级长篇阅读 · 10分钟实况通关训练台</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- 顶部导航与实况控制台 -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-badge">CET-4/6</span>
+        <div>
+          <h1>长篇阅读 10 分钟实况通关训练台</h1>
+          <p class="brand-sub">Section B 信息匹配 · 圈关键词 → 扫读定位 → 同义替换核验</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <!-- 篇目切换 -->
+      <div class="control-group">
+        <label for="passageSelect">练习篇目</label>
+        <select id="passageSelect" class="select-input"></select>
+      </div>
+
+      <!-- 训练模式切换 -->
+      <div class="mode-switch" role="group" aria-label="训练模式">
+        <button type="button" class="mode-btn active" data-mode="guided">分步引导模式</button>
+        <button type="button" class="mode-btn" data-mode="timed">10分钟实况限时</button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <!-- 计时器 -->
+      <div class="timer-box" id="timerBox">
+        <span class="timer-label" id="timerPhaseLabel">建议用时</span>
+        <span class="timer-display" id="timerDisplay">10:00</span>
+        <button type="button" class="icon-btn" id="timerToggleBtn" title="开始/暂停计时">▶</button>
+        <button type="button" class="icon-btn" id="timerResetBtn" title="重置计时">↺</button>
+      </div>
+
+      <button type="button" class="btn btn-secondary" id="toggleGuideBtn">通关技巧</button>
+      <button type="button" class="btn btn-secondary" id="openImportBtn">导入真题</button>
+      <button type="button" class="btn btn-primary" id="submitBtn">交卷批改</button>
+    </div>
+  </header>
+
+  <!-- 可折叠的视频通关技巧抽屉 -->
+  <section class="guide-drawer" id="guideDrawer">
+    <div class="guide-inner">
+      <div class="guide-header">
+        <div>
+          <span class="pill-tag">原视频方法论提炼</span>
+          <h2>《四六级长篇阅读10分钟实况通关，看不懂也能做对！》核心技巧</h2>
+          <p class="guide-source">
+            UP主：佛系考试Jun宝宝 ·
+            <a href="https://www.bilibili.com/video/BV1bgqAYWEku?vd_source=7a6f140a253e7cde7177beaf991344f5" target="_blank" rel="noopener noreferrer">查看 B 站原视频 ↗</a>
+          </p>
+        </div>
+        <button type="button" class="btn btn-ghost" id="closeGuideBtn">收起 ✕</button>
+      </div>
+
+      <!-- 10分钟时间分配进度条 -->
+      <div class="timeline-card">
+        <div class="timeline-title">10 分钟实况节奏条（考场建议 10~15 分钟内速战速决，把时间留给高分值 Section C 仔细阅读）</div>
+        <div class="timeline-bar">
+          <div class="tl-seg tl-1" style="width: 20%">
+            <strong>0:00 - 2:00</strong>
+            <span>先看题干圈关键词</span>
+          </div>
+          <div class="tl-seg tl-2" style="width: 55%">
+            <strong>2:00 - 7:30</strong>
+            <span>扫读文章先易后难速配</span>
+          </div>
+          <div class="tl-seg tl-3" style="width: 25%">
+            <strong>7:30 - 10:00</strong>
+            <span>同义替换与细节防坑核验</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 核心技巧卡片网格 -->
+      <div class="guide-grid" id="guideCards"></div>
+    </div>
+  </section>
+
+  <!-- 分步引导条（仅在分步引导模式下显示） -->
+  <div class="guided-banner" id="guidedBanner">
+    <div class="guided-steps">
+      <button type="button" class="step-pill active" data-step="1">1. 圈题干定位词</button>
+      <span class="step-arrow">→</span>
+      <button type="button" class="step-pill" data-step="2">2. 扫读原文快配</button>
+      <span class="step-arrow">→</span>
+      <button type="button" class="step-pill" data-step="3">3. 细节防坑核验</button>
+      <span class="step-arrow">→</span>
+      <button type="button" class="step-pill" data-step="4">4. 交卷深度复盘</button>
+    </div>
+    <div class="guided-tip" id="guidedTipText">
+      <strong>当前指引：</strong>点击右侧题干中的单词即可高亮标为「我的定位词」，优先圈出专有名词、数字、带中文注释或特征最明显的实词。
+    </div>
+    <div class="guided-actions">
+      <label class="radar-toggle" title="在左侧文章中高亮你标记的定位词">
+        <input type="checkbox" id="radarToggle" checked />
+        <span>定位词雷达</span>
+      </label>
+      <button type="button" class="btn btn-sm btn-accent" id="autoHintBtn">显示推荐定位词</button>
+    </div>
+  </div>
+
+  <!-- 交卷后的成绩总览栏 -->
+  <section class="result-banner hidden" id="resultBanner">
+    <div class="result-metrics">
+      <div class="metric-item">
+        <span class="metric-label">得分</span>
+        <strong class="metric-value" id="scoreValue">0 / 10</strong>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">正确率</span>
+        <strong class="metric-value" id="accuracyValue">0%</strong>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">总耗时</span>
+        <strong class="metric-value" id="elapsedValue">00:00</strong>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">平均单题</span>
+        <strong class="metric-value" id="avgTimeValue">0s</strong>
+      </div>
+    </div>
+    <div class="result-actions">
+      <span class="result-badge" id="resultVerdict">完成批改</span>
+      <button type="button" class="btn btn-secondary" id="retryBtn">重做本篇</button>
+    </div>
+  </section>
+
+  <!-- 主双栏工作区 -->
+  <main class="workspace">
+    <!-- 左栏：长篇阅读原文 -->
+    <section class="pane pane-passage" aria-label="长篇阅读原文">
+      <div class="pane-header">
+        <div>
+          <span class="pane-tag" id="passageCategory">科技与社会</span>
+          <h2 id="passageTitle">加载中...</h2>
+        </div>
+        <div class="pane-tools">
+          <span class="hit-summary" id="radarHitSummary">未开启雷达或未选词</span>
+          <button type="button" class="btn btn-sm btn-ghost" id="clearMarksBtn">清除段落标记</button>
+        </div>
+      </div>
+
+      <div class="passage-scroll" id="passageContainer">
+        <!-- 段落由 JS 动态渲染 -->
+      </div>
+    </section>
+
+    <!-- 右栏：10道信息匹配题 -->
+    <section class="pane pane-questions" aria-label="信息匹配题目">
+      <div class="pane-header">
+        <div>
+          <h2>信息匹配题（点击单词可划词标记）</h2>
+          <p class="pane-hint">进度：<strong id="progressText">0 / 10</strong> 已作答 · 已选段落将自动显示在旁</p>
+        </div>
+        <div class="pane-tools">
+          <button type="button" class="btn btn-sm btn-ghost" id="clearUserKeywordsBtn">清空划词</button>
+        </div>
+      </div>
+
+      <div class="questions-scroll" id="questionsContainer">
+        <!-- 题目卡片由 JS 动态渲染 -->
+      </div>
+    </section>
+  </main>
+
+  <!-- 自定义真题导入弹窗 -->
+  <div class="modal-backdrop hidden" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="importModalTitle">导入自定义长篇阅读真题</h3>
+        <button type="button" class="icon-btn" id="closeImportBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          粘贴你自己的四六级真题文章与题目，系统将自动解析为可交互的划词/计时/批改界面并保存在本地浏览器。
+        </p>
+
+        <div class="form-row">
+          <label for="importTitle">文章标题</label>
+          <input type="text" id="importTitle" placeholder="例如：2023年12月四级长篇阅读真题" />
+        </div>
+
+        <div class="form-row">
+          <label for="importPassage">原文段落（每段以 [A] / A) / A. 开头）</label>
+          <textarea id="importPassage" rows="7" placeholder="[A] First paragraph content...&#10;[B] Second paragraph content..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <label for="importQuestions">题目与答案（每行一题，格式：题干 | 答案字母，如：AI helps doctors diagnose faster. | C）</label>
+          <textarea id="importQuestions" rows="6" placeholder="1. AI helps doctors diagnose faster. | C&#10;2. ... | A"></textarea>
+        </div>
+
+        <div class="modal-error hidden" id="importError"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="fillDemoImportBtn">填入示例格式</button>
+        <button type="button" class="btn btn-primary" id="confirmImportBtn">生成训练界面</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
